@@ -69,6 +69,7 @@ dh:
 	$(APP_EXECUTABLE) deploy -h
 
 d:
+	export CI_PROJECT_ID=1234
 	make build
 	chmod +x $(APP_EXECUTABLE)
 	$(APP_EXECUTABLE) deploy \
@@ -82,6 +83,7 @@ d:
 		--chart simple-web \
 		-c capi-cm-poc \
 		-r jc-release \
+		-p poc-proj \
 		-n default \
 		--log-json
 

@@ -50,6 +50,7 @@ func runDeployCommand(g *cobra.Command, args []string) {
 
 	if constant.VAR_GIT_VERSION_CONTROL_PLATFORM_NAME == constant.GITLAB_PLATFORM_NAME {
 		git.GetGitlabProjectInformation()
+		constant.VAR_HELM_RELEASE_NAME = git.ReformatGitlabVarible(constant.VAR_HELM_RELEASE_NAME, constant.VAR_GITLAB_REPO_PROJECT_OVERWRITE)
 	}
 	if constant.VAR_GIT_VERSION_CONTROL_PLATFORM_NAME == constant.GITHUB_PLATFORM_NAME {
 		// ToDo
@@ -102,10 +103,15 @@ func init() {
 
 	// Kubernetes flags - extended Helm
 	deployCmd.PersistentFlags().StringVarP(&constant.VAR_HELM_FILE_VALUES_LOCATION, constant.DEFAULT_FLAG_NAME_HELM_FILE_VALUES_LOCATION, constant.DEFAULT_FLAG_NAME_HELM_FILE_VALUES_LOCATION_SINGLE_LETETR, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm deployment values file. (default: '')")
+	deployCmd.PersistentFlags().StringVarP(&constant.VAR_GITLAB_REPO_PROJECT_OVERWRITE, constant.DEFAULT_FLAG_NAME_GITLAB_REPO_PROJECT_OVERWRITE, constant.DEFAULT_FLAG_NAME_GITLAB_REPO_PROJECT_OVERWRITE_SINGLE_LETETR, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm release name. (default: '')")
 	deployCmd.PersistentFlags().StringVarP(&constant.VAR_HELM_RELEASE_NAME, constant.DEFAULT_FLAG_NAME_HELM_RELEASE_NAME, constant.DEFAULT_FLAG_NAME_HELM_RELEASE_NAME_SINGLE_LETETR, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm release name. (default: '')")
+	deployCmd.MarkFlagRequired(constant.DEFAULT_FLAG_NAME_HELM_RELEASE_NAME)
+
 	deployCmd.PersistentFlags().StringVar(&constant.VAR_HELM_CHART_NAME, constant.DEFAULT_FLAG_NAME_HELM_CHART_NAME, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm chart name. (default: '')")
 	deployCmd.PersistentFlags().StringVar(&constant.VAR_HELM_CHART_VERSION, constant.DEFAULT_FLAG_NAME_HELM_CHART_VERSION, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm chart version. (default: '')")
 	deployCmd.PersistentFlags().StringVar(&constant.VAR_HELM_CHART_FULL_REGISTRY_URL, constant.DEFAULT_FLAG_NAME_HELM_CHART_FULL_REGISTRY_URL, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm chart registry url.")
 	deployCmd.PersistentFlags().StringVar(&constant.VAR_HELM_CHART_USERNAME, constant.DEFAULT_FLAG_NAME_HELM_CHART_USERNAME, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm chart username.")
 	deployCmd.PersistentFlags().StringVar(&constant.VAR_HELM_CHART_PASSWORD, constant.DEFAULT_FLAG_NAME_HELM_CHART_PASSWORD, constant.DEFAULT_VALUE_EMPTY_STRING, "Helm chart password.")
+
+	deployCmd.BindEnv("port", "APP_PORT")
 }

@@ -28,10 +28,11 @@ var (
 
 const (
 	// Base
-	LJC_GO_CLI_VERSION             = "1.0.0"
-	GITLAB_PLATFORM_NAME           = "gitlab"
-	GITHUB_PLATFORM_NAME           = "github"
-	DEFAULT_HELM_CACHE_FOLDER_PATH = "/tmp/helm_cache_folder"
+	LJC_GO_CLI_VERSION                         = "1.0.0"
+	GITLAB_PLATFORM_NAME                       = "gitlab"
+	GITHUB_PLATFORM_NAME                       = "github"
+	DEFAULT_HELM_CACHE_FOLDER_PATH             = "/tmp/helm_cache_folder"
+	DEFAULT_MAX_HELM_CHART_RELEASE_NAME_LENGTH = 53
 
 	// Git
 	DEFAULT_VALUE_GIT_VERSION_CONTROL_PLATFORM_NAME = "git"

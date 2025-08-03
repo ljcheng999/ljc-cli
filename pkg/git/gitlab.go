@@ -2,6 +2,7 @@ package git
 
 import (
 	"log/slog"
+	"strings"
 
 	"github.com/ljcheng999/ljc-go-cli/pkg/constant"
 	"github.com/ljcheng999/ljc-go-cli/pkg/util"
@@ -17,8 +18,6 @@ const (
 )
 
 func GetGitlabProjectInformation() {
-
-	// var_gitlab_ci_environment := strings.ToLower(os.Getenv(CI_ENVIRONMENT_NAME))
 	slog.Info("-------------------GITLAB PROJECT INFO-------------------")
 	slog.Info("CI_ENVIRONMENT_NAME" + util.GetEnvOrDefault(CI_ENVIRONMENT_NAME, ""))
 	slog.Info("CI_COMMIT_REF_SLUG" + util.GetEnvOrDefault(CI_COMMIT_REF_SLUG, ""))
@@ -29,11 +28,36 @@ func GetGitlabProjectInformation() {
 	slog.Info("CI_PROJECT_NAMESPACE" + util.GetEnvOrDefault(CI_PROJECT_NAMESPACE, ""))
 }
 
-func ReformatGitlabVarible() {
+func ReformatGitlabVarible(helmChartReleaseName string, helmChartProjectNameOverwrite string) string {
 
-	if constant.VAR_GITLAB_REPO_PROJECT_OVERWRITE == constant.DEFAULT_VALUE_EMPTY_STRING {
+	var deployHelmChartReleaseName string
 
+	deployHelmChartReleaseName = util.GetEnvOrDefault(CI_PROJECT_ID, "")
+
+	if util.IsEmptyString(helmChartProjectNameOverwrite) {
+		deployHelmChartReleaseName = deployHelmChartReleaseName + "-" + util.GetEnvOrDefault(CI_PROJECT_NAMESPACE, "")
+	} else {
+		deployHelmChartReleaseName = deployHelmChartReleaseName + "-" + helmChartProjectNameOverwrite
 	}
+
+	if util.IsEmptyString(helmChartReleaseName) {
+		deployHelmChartReleaseName = deployHelmChartReleaseName + "-" + util.GetEnvOrDefault(CI_PROJECT_NAME, "")
+	} else {
+		deployHelmChartReleaseName = deployHelmChartReleaseName + "-" + helmChartReleaseName
+	}
+
+	// Helm release max length is 53
+	if len(deployHelmChartReleaseName) > constant.DEFAULT_MAX_HELM_CHART_RELEASE_NAME_LENGTH {
+		deployHelmChartReleaseName = deployHelmChartReleaseName[:constant.DEFAULT_MAX_HELM_CHART_RELEASE_NAME_LENGTH]
+	}
+
+	return strings.Replace(deployHelmChartReleaseName, " ", "-", -1)
+
+	// if constant.VAR_GITLAB_REPO_PROJECT_OVERWRITE == constant.DEFAULT_VALUE_EMPTY_STRING {
+
+	// }
+
+	////// Bash
 	//   if [[ -n "$PROJECT_OVERRIDE" ]]; then
 	//       echo "Using project override $PROJECT_OVERRIDE"
 	//       PROJECT=$PROJECT_OVERRIDE
